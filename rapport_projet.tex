@@ -1,0 +1,557 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[top=1.2cm, bottom=1.2cm, left=1.3cm, right=1.3cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{mdframed}
+\usepackage{multicol}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{courier}
+
+% ── Couleurs ──────────────────────────────────────────────────────
+\definecolor{main}{RGB}{0, 71, 133}
+\definecolor{accent}{RGB}{30, 120, 200}
+\definecolor{lightblue}{RGB}{220, 235, 255}
+\definecolor{lightgreen}{RGB}{220, 245, 230}
+\definecolor{lightyellow}{RGB}{255, 250, 220}
+\definecolor{lightred}{RGB}{255, 235, 235}
+\definecolor{lightgray}{RGB}{245, 245, 245}
+\definecolor{darkgray}{RGB}{60, 60, 60}
+\definecolor{codebg}{RGB}{250, 250, 250}
+\definecolor{orange}{RGB}{200, 90, 0}
+\definecolor{green}{RGB}{0, 130, 60}
+\definecolor{reponse}{RGB}{240, 246, 255}
+\definecolor{reponseborder}{RGB}{0, 71, 133}
+\definecolor{formule}{RGB}{240, 255, 240}
+\definecolor{formuleborder}{RGB}{0, 130, 60}
+\definecolor{alerte}{RGB}{255, 248, 230}
+\definecolor{alerteborder}{RGB}{200, 140, 0}
+
+% ── Titres ────────────────────────────────────────────────────────
+\titleformat{\section}{\large\bfseries\color{main}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{accent}}{}{0em}{}
+\titleformat{\subsubsection}{\small\bfseries\color{darkgray}}{}{0em}{}
+
+\titlespacing{\section}{0pt}{7pt}{3pt}
+\titlespacing{\subsection}{0pt}{5pt}{2pt}
+\titlespacing{\subsubsection}{0pt}{3pt}{1pt}
+
+% ── Environnements ────────────────────────────────────────────────
+\newmdenv[backgroundcolor=reponse, linecolor=reponseborder, linewidth=2pt,
+  leftline=true, rightline=false, topline=false, bottomline=false,
+  innerleftmargin=8pt, innerrightmargin=6pt, innertopmargin=4pt, innerbottommargin=4pt,
+  skipabove=3pt, skipbelow=3pt]{reponseBox}
+
+\newmdenv[backgroundcolor=formule, linecolor=formuleborder, linewidth=2pt,
+  leftline=true, rightline=false, topline=false, bottomline=false,
+  innerleftmargin=8pt, innerrightmargin=6pt, innertopmargin=4pt, innerbottommargin=4pt,
+  skipabove=3pt, skipbelow=3pt]{formuleBox}
+
+\newmdenv[backgroundcolor=lightblue, linecolor=accent, linewidth=2pt,
+  leftline=true, rightline=false, topline=false, bottomline=false,
+  innerleftmargin=8pt, innerrightmargin=6pt, innertopmargin=4pt, innerbottommargin=4pt,
+  skipabove=3pt, skipbelow=3pt]{infoBox}
+
+\newmdenv[backgroundcolor=lightyellow, linecolor=orange, linewidth=2pt,
+  leftline=true, rightline=false, topline=false, bottomline=false,
+  innerleftmargin=8pt, innerrightmargin=6pt, innertopmargin=4pt, innerbottommargin=4pt,
+  skipabove=3pt, skipbelow=3pt]{alerteBox}
+
+\newmdenv[backgroundcolor=lightgray, linecolor=darkgray, linewidth=1pt,
+  innerleftmargin=6pt, innerrightmargin=6pt, innertopmargin=4pt, innerbottommargin=4pt,
+  skipabove=3pt, skipbelow=3pt]{codeBox}
+
+\newmdenv[backgroundcolor=lightgreen, linecolor=green, linewidth=2pt,
+  leftline=true, rightline=false, topline=false, bottomline=false,
+  innerleftmargin=8pt, innerrightmargin=6pt, innertopmargin=4pt, innerbottommargin=4pt,
+  skipabove=3pt, skipbelow=3pt]{resultatBox}
+
+% ── Listings (code) ───────────────────────────────────────────────
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single, framerule=0.4pt, rulecolor=\color{darkgray},
+  breaklines=true, breakatwhitespace=true,
+  keywordstyle=\color{main}\bfseries,
+  commentstyle=\color{green}\itshape,
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  tabsize=2,
+  language=Python
+}
+
+% ── Listes ────────────────────────────────────────────────────────
+\setlist[itemize]{itemsep=1pt, parsep=0pt, topsep=2pt, leftmargin=14pt}
+\setlist[enumerate]{itemsep=1pt, parsep=0pt, topsep=2pt, leftmargin=14pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+% ── Commandes ─────────────────────────────────────────────────────
+\newcommand{\question}[1]{\smallskip\textbf{\color{orange}Q : ``#1''}\par}
+\newcommand{\reponse}[1]{\begin{reponseBox}\small #1\end{reponseBox}}
+\newcommand{\concept}[1]{\textbf{\color{main}#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+% ─────────────────────────────────────────────────────────────────
+\begin{document}
+% ─────────────────────────────────────────────────────────────────
+
+\begin{center}
+  {\LARGE\bfseries\color{main} Rapport Technique --- Projet NLP}\\[3pt]
+  {\large\bfseries Semantic Search + RAG + Entity Matching Pipeline}\\[2pt]
+  {\normalsize\color{darkgray}
+    \texttt{sentence-transformers} $\cdot$ \texttt{FAISS} $\cdot$ \texttt{LangChain} $\cdot$ \texttt{RapidFuzz}
+    $\cdot$ Python 3.12}\\[2pt]
+  {\small\color{darkgray} EL HAYEL Anass $\cdot$ CentraleSupélec $\cdot$ Janvier--Mars 2026}
+\end{center}
+\vspace{-4pt}\hrule\vspace{4pt}
+
+% ══════════════════════════════════════════════════════════════════
+\section{VUE D'ENSEMBLE}
+% ══════════════════════════════════════════════════════════════════
+
+\begin{infoBox}
+\textbf{En une phrase :} étant donné un catalogue de $\sim$800 descriptions produits hétérogènes, construire un moteur capable de (1) répondre à une requête en langage naturel par similarité sémantique, (2) générer une réponse contextualisée via RAG, et (3) détecter les doublons de noms de fournisseurs par fusion fuzzy + cosinus.
+\end{infoBox}
+
+\subsection*{Pourquoi ce projet ?}
+
+Les moteurs de recherche classiques (TF-IDF, BM25) fonctionnent par \textbf{correspondance lexicale} : ils cherchent des mots en commun entre la requête et les documents. Problème : la requête \textit{``temperature sensor for -40°C environments''} ne partage aucun mot avec \textit{``Hall effect sensor, industrial grade -40°C to 85°C, I2C/SPI interface''}, pourtant c'est exactement le bon document. \textbf{Sentence-BERT} résout ce problème en encodant le \emph{sens} de chaque phrase dans un vecteur numérique.
+
+\vspace{2pt}
+
+\subsection*{Données : le corpus}
+
+\begin{multicols}{2}
+\begin{itemize}
+  \item \textbf{800 descriptions} de produits industriels
+  \item \textbf{8 catégories} équilibrées (100 par catégorie) :\\
+        \textit{electronics, mechanical, chemicals, packaging,\\textiles, metals, plastics, tools}
+  \item Chaque entrée : \code{id}, \code{name}, \code{description}, \code{category}, \code{supplier}, \code{price\_range}, \code{lead\_time\_days}
+  \item Noms de fournisseurs volontairement dupliqués avec variantes typographiques (pour le module entity matching)
+\end{itemize}
+\columnbreak
+\begin{codeBox}
+\begin{lstlisting}[language={}]
+{
+ "id": 42,
+ "name": "[ELECTRONICS] Item-0042",
+ "description": "temperature sensor --
+   industrial grade -40C to 85C,
+   RoHS compliant. MTBF >200,000h.",
+ "category": "electronics",
+ "supplier": "Siemens GmbH",
+ "price_range": "50-200EUR",
+ "lead_time_days": 28
+}
+\end{lstlisting}
+\end{codeBox}
+\end{multicols}
+
+% ══════════════════════════════════════════════════════════════════
+\section{MODULE 1 --- SENTENCE-BERT + FAISS (fichier : \texttt{src/embedder.py})}
+% ══════════════════════════════════════════════════════════════════
+
+\subsection*{Concept : l'embedding de phrase}
+
+Un \concept{embedding} est une fonction $f : \text{texte} \to \mathbb{R}^d$ qui transforme n'importe quelle phrase en un vecteur de dimension $d$. La propriété clé : deux phrases \emph{sémantiquement proches} donnent des vecteurs proches au sens de la distance cosinus.
+
+\begin{formuleBox}
+\textbf{Modèle utilisé :} \code{all-MiniLM-L6-v2} (famille Sentence-BERT, distillé de BERT)
+\begin{itemize}
+  \item \textbf{Architecture :} Transformer 6 couches, 12 têtes d'attention
+  \item \textbf{Taille :} $\sim$22 Mo, 384 dimensions de sortie
+  \item \textbf{Entraînement :} sur 1 milliard de paires de phrases (NLI + STS + SNLI)
+  \item \textbf{Output :} \emph{mean pooling} des tokens + normalisation L2
+\end{itemize}
+\end{formuleBox}
+
+\subsection*{Similarité cosinus}
+
+\begin{formuleBox}
+Après normalisation L2 des vecteurs ($\|\mathbf{v}\|_2 = 1$), la \textbf{similarité cosinus} se réduit au \textbf{produit scalaire} :
+\[
+\cos(\mathbf{q}, \mathbf{d}) = \frac{\mathbf{q} \cdot \mathbf{d}}{\|\mathbf{q}\|\|\mathbf{d}\|} = \mathbf{q} \cdot \mathbf{d} \quad \text{(si normalisés)}
+\]
+$\cos \in [-1, 1]$ : valeur 1 = vecteurs identiques, 0 = orthogonaux (indépendants), $-1$ = opposés.
+\end{formuleBox}
+
+\subsection*{FAISS --- Facebook AI Similarity Search}
+
+\concept{FAISS} est une bibliothèque de recherche de plus proches voisins optimisée pour les grands volumes de vecteurs. Le type d'index utilisé ici :
+
+\begin{alerteBox}
+\textbf{\code{IndexFlatIP}} = produit interne exact (\emph{Inner Product}) sur tous les vecteurs.\\
+\textbf{Pourquoi pas L2 ?} Parce que nos vecteurs sont L2-normalisés, donc $\text{IP} \equiv \cos$. Plus intuitif.\\
+\textbf{Limite :} O(n) par requête --- exact mais linéaire. Pour $>$100k docs : utiliser \code{IndexIVFFlat} (partitionnement + approximation, O($\sqrt{n}$)).
+\end{alerteBox}
+
+\subsection*{Pipeline complet (code)}
+
+\begin{codeBox}
+\begin{lstlisting}
+# 1. Charger le modele Sentence-BERT
+model = SentenceTransformer("all-MiniLM-L6-v2")
+
+# 2. Encoder tous les documents (batch=64 pour performance)
+embeddings = model.encode(texts, normalize_embeddings=True, batch_size=64)
+embeddings = embeddings.astype(np.float32)  # FAISS attend float32
+
+# 3. Construire l'index FAISS
+dim = embeddings.shape[1]  # 384
+index = faiss.IndexFlatIP(dim)
+index.add(embeddings)  # ajouter les 800 vecteurs
+
+# 4. Recherche : encoder la requete + chercher les k plus proches
+q_emb = model.encode(["temperature sensor -40C"], normalize_embeddings=True)
+scores, indices = index.search(q_emb, k=5)
+# scores[0] = [0.626, 0.597, 0.596, ...] (similarites cosinus)
+# indices[0] = [400, 576, 592, ...]       (indices des docs)
+\end{lstlisting}
+\end{codeBox}
+
+\question{Pourquoi \texttt{normalize\_embeddings=True} dans \texttt{encode()} ?}
+\reponse{Parce que la similarité cosinus est définie comme $\cos(\mathbf{q},\mathbf{d}) = \mathbf{q}\cdot\mathbf{d} / (\|\mathbf{q}\|\|\mathbf{d}\|)$. Si on normalise les vecteurs à l'avance ($\|\mathbf{v}\|=1$), le dénominateur vaut toujours 1 et le produit scalaire \emph{devient} directement la similarité cosinus. Ça évite de diviser à chaque requête, et \code{IndexFlatIP} calcule nativement le produit scalaire.}
+
+\question{Quelle est la complexité temporelle d'une recherche FAISS avec \texttt{IndexFlatIP} ?}
+\reponse{O(n $\times$ d) : on calcule le produit scalaire entre la requête et \emph{chacun} des $n$ vecteurs de dimension $d$. Pour 800 documents en dim 384 : $\sim$300k opérations flottantes $\approx$ \textbf{$<$1 ms sur CPU}. L'index \code{IndexIVFFlat} réduit ça à O($\sqrt{n}$) pour des millions de vecteurs via clustering (k-means).}
+
+% ══════════════════════════════════════════════════════════════════
+\section{MODULE 2 --- PIPELINE RAG (fichier : \texttt{src/rag\_pipeline.py})}
+% ══════════════════════════════════════════════════════════════════
+
+\subsection*{Qu'est-ce que le RAG ?}
+
+\concept{Retrieval-Augmented Generation (RAG)} est une technique qui \emph{ancre} un LLM sur une base de connaissance externe pour éviter les hallucinations. Au lieu de laisser le LLM répondre de mémoire, on lui fournit des documents pertinents récupérés dynamiquement.
+
+\begin{formuleBox}
+\textbf{Les 3 étapes du RAG :}
+\begin{enumerate}
+  \item \textbf{Retrieval :} rechercher dans FAISS les $k$ documents les plus proches de la requête
+  \item \textbf{Augmentation :} injecter ces documents dans le prompt (``contexte vérifié'')
+  \item \textbf{Generation :} le LLM répond en se basant \emph{uniquement} sur ce contexte
+\end{enumerate}
+Avantage clé : si l'information n'est pas dans les sources récupérées, le LLM dit ``Information not found'' plutôt que d'inventer.
+\end{formuleBox}
+
+\subsection*{Architecture LangChain utilisée}
+
+\begin{codeBox}
+\begin{lstlisting}
+# Structure du prompt RAG (template)
+RAG_TEMPLATE = """
+You are a technical procurement assistant.
+Answer the query based ONLY on the sources below.
+If the answer is not in the sources, say "Information not found."
+
+QUERY: {question}
+
+RETRIEVED SOURCES:
+{context}   <-- les k documents injectes ici
+
+ANSWER:
+...
+"""
+# Chaine LangChain (si LLM branche) :
+chain = (
+    {"context": retriever, "question": passthrough}
+    | PromptTemplate.from_template(RAG_TEMPLATE)
+    | llm          # HuggingFacePipeline ou OpenAI
+)
+\end{lstlisting}
+\end{codeBox}
+
+\begin{infoBox}
+\textbf{Dans ce projet :} la génération utilise un template structuré (sans LLM externe), ce qui est \textbf{déterministe et reproductible}. LangChain est utilisé pour la gestion des prompts et l'interface vers un LLM réel (plug-and-play : il suffit de passer un \code{llm=HuggingFacePipeline(...)}).
+\end{infoBox}
+
+\question{Quelle est la différence entre RAG et fine-tuning ?}
+\reponse{\textbf{Fine-tuning} : on modifie les poids du modèle pour qu'il ``mémorise'' des connaissances. Coûteux, figé dans le temps, risque de catastrophic forgetting. \textbf{RAG} : le modèle reste intact, on lui fournit les documents à la volée. Mise à jour instantanée (ajouter un doc = ré-indexer), zéro coût d'entraînement. En pratique, RAG est la solution standard pour les bases de connaissances métier qui évoluent. Fine-tuning est utile pour adapter le \emph{style} ou le \emph{format} de réponse.}
+
+\question{Pourquoi LangChain plutôt que tout coder à la main ?}
+\reponse{LangChain fournit des abstractions : \code{PromptTemplate} (gestion des variables), \code{RunnablePassthrough} (chaînage de composants), compatibilité avec n'importe quel LLM (OpenAI, HuggingFace, Anthropic, Ollama). Le vrai travail de RAG est dans le retrieval (FAISS + Sentence-BERT) ; LangChain simplifie uniquement l'orchestration.}
+
+% ══════════════════════════════════════════════════════════════════
+\section{MODULE 3 --- RÉCONCILIATION D'ENTITÉS (fichier : \texttt{src/entity\_matcher.py})}
+% ══════════════════════════════════════════════════════════════════
+
+\subsection*{Le problème}
+
+Dans un catalogue réel, le même fournisseur peut apparaître sous des formes différentes selon les sources :
+\begin{center}
+\code{"Schneider Electric SA"} $\quad$ \code{"Schneider Electric"} $\quad$ \code{"Schneider Elec."} $\quad$ \code{"SCHNEIDER ELECTRIC SA"}
+\end{center}
+Ces 4 chaînes représentent la \emph{même entité}. Sans réconciliation, on croirait avoir 4 fournisseurs distincts.
+
+\subsection*{Approche en deux étapes}
+
+\begin{formuleBox}
+\textbf{Étape 1 : Fuzzy matching (RapidFuzz)} --- \code{token\_sort\_ratio}\\[3pt]
+L'idée : trier les tokens alphabétiquement avant de comparer, ce qui rend la métrique insensible à l'ordre des mots.\\
+Exemple : \code{token\_sort\_ratio}(\textit{``Bosch Rexroth AG''}, \textit{``Rexroth Bosch''}) $= 90$ (élevé, car mêmes tokens).\\[4pt]
+\textbf{Score fuzzy $\in [0, 100]$} basé sur la distance de Levenshtein normalisée.\\[3pt]
+Si score $\geq 82$ (seuil choisi) $\Rightarrow$ \textbf{candidat match}. Sinon : rejeté immédiatement.\\[4pt]
+\textbf{Étape 2 : Similarité cosinus (Sentence-BERT)} --- confirmation sémantique\\[3pt]
+Sur les candidats passant l'étape 1, on calcule la similarité cosinus des embeddings.\\
+Si $\cos \geq 0.88 \Rightarrow$ \textbf{match confirmé}.\\[3pt]
+\textbf{Pourquoi deux étapes ?} Le fuzzy est O(n²) mais très rapide sur des chaînes courtes. Il pré-filtre les paires évidentes. Le cosinus est plus coûteux mais plus robuste pour les cas ambigus (ex. abréviations dont le sens est proche mais la forme éloignée).
+\end{formuleBox}
+
+\subsection*{Union-Find : fermeture transitive}
+
+\begin{alerteBox}
+\textbf{Problème :} si A$\approx$B et B$\approx$C, alors A, B, C sont tous le même fournisseur. Mais l'algorithme ne compare A et C directement que si leur score est $\geq$ seuil. \textbf{Union-Find} garantit la fermeture transitive : dès qu'une paire est détectée, ses deux éléments rejoignent le même cluster, peu importe les scores entre les autres paires.
+\end{alerteBox}
+
+\begin{codeBox}
+\begin{lstlisting}
+# Initialisation : chaque nom est sa propre racine
+parent = {"Schneider Electric SA": "Schneider Electric SA",
+          "Schneider Electric":    "Schneider Electric", ...}
+
+def find(parent, x):          # avec path compression
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]  # raccourcissement du chemin
+        x = parent[x]
+    return x
+
+def union(parent, a, b):
+    ra, rb = find(parent, a), find(parent, b)
+    if ra != rb:
+        parent[rb] = ra     # fusionner les deux arbres
+
+# Pour chaque paire (i, j) : fuzzy + cosine
+for i, j in all_pairs:
+    if fuzzy_score(a, b) >= 82 and cosine(emb_a, emb_b) >= 0.88:
+        union(parent, a, b)     # meme cluster
+\end{lstlisting}
+\end{codeBox}
+
+\question{Pourquoi Union-Find et pas simplement une liste de paires ?}
+\reponse{Si on stocke juste les paires équivalentes, on perd la transitivité. Avec 3 noms A, B, C où A$\approx$B et B$\approx$C mais A$\not\approx$C (score légèrement en-dessous du seuil), une liste de paires raterait que A et C sont le même fournisseur. Union-Find résout ça en O($\alpha(n)$) $\approx$ O(1) amorti --- quasiment constant peu importe la taille.}
+
+\question{Qu'est-ce que \texttt{token\_sort\_ratio} et pourquoi pas \texttt{ratio} simple ?}
+\reponse{\code{ratio} compare les chaînes caractère par caractère dans l'ordre. \textit{``Rexroth Bosch''} vs \textit{``Bosch Rexroth''} donnerait un score faible car l'ordre est inversé. \code{token\_sort\_ratio} trie d'abord les tokens alphabétiquement : les deux deviennent \textit{``Bosch Rexroth''} et sont identiques. Score = 100. C'est la bonne métrique pour des noms d'entreprises où l'ordre des mots varie.}
+
+% ══════════════════════════════════════════════════════════════════
+\section{MODULE 4 --- ÉVALUATION (fichier : \texttt{src/evaluation.py})}
+% ══════════════════════════════════════════════════════════════════
+
+\subsection*{Recall@k}
+
+\begin{formuleBox}
+\textbf{Définition standard (IR) :}
+\[
+\text{Recall@}k = \frac{|\{\text{top-}k\} \cap \text{Relevant}|}{|\text{Relevant}|}
+\]
+\textbf{Définition utilisée dans ce projet (normalisée par min) :}
+\[
+\text{Recall@}k = \frac{|\{\text{top-}k\} \cap \text{Relevant}|}{\min(k,\, |\text{Relevant}|)}
+\]
+\textbf{Différence :} la version standard mesure la couverture totale (proportion du total pertinent récupéré). La version ici mesure la \emph{précision dans le top-k} : combien des $k$ slots sont remplis par des documents pertinents. Plus similaire à Precision@k mais avec une normalisation différente.\\[3pt]
+\textbf{Pertinence définie ici :} un document récupéré est pertinent s'il appartient à la \textbf{même catégorie} que la requête.
+\end{formuleBox}
+
+\subsection*{MRR --- Mean Reciprocal Rank}
+
+\begin{formuleBox}
+\[
+\text{MRR} = \frac{1}{|Q|} \sum_{i=1}^{|Q|} \frac{1}{\text{rank}_i}
+\]
+où $\text{rank}_i$ est la \textbf{position du premier document pertinent} dans les résultats de la requête $i$.\\[3pt]
+\textbf{Exemple :} si pour une requête le premier document pertinent est en position 1 $\to$ contribution $1/1 = 1$. En position 2 $\to$ $1/2 = 0.5$. En position 5 $\to$ $1/5 = 0.2$.\\[3pt]
+\textbf{MRR = 1.0} : pour \emph{toutes} les requêtes, le premier résultat est toujours pertinent.
+\end{formuleBox}
+
+\subsection*{Résultats obtenus}
+
+\begin{resultatBox}
+\begin{center}
+\begin{tabular}{lrp{9cm}}
+\toprule
+\textbf{Métrique} & \textbf{Valeur} & \textbf{Interprétation} \\
+\midrule
+MRR & \textbf{1.0000} & Le 1\textsuperscript{er} résultat est toujours dans la bonne catégorie \\
+Recall@1 & \textbf{1.0000} & Sur 40 requêtes, le top-1 est toujours pertinent \\
+Recall@3 & \textbf{0.9917} & En moyenne, 2.97/3 des top-3 sont pertinents \\
+Recall@5 & \textbf{0.9600} & En moyenne, 4.8/5 des top-5 sont pertinents \\
+Recall@10 & \textbf{0.9150} & En moyenne, 9.15/10 des top-10 sont pertinents \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{resultatBox}
+
+\begin{alerteBox}
+\textbf{Pourquoi Recall@10 $<$ Recall@5 ?} Avec la définition \emph{min-normalisée}, Recall@10 exige 10 documents pertinents dans le top-10 pour valoir 1.0. Plus $k$ est grand, plus il est difficile d'avoir un top-k ``pur''. C'est le comportement attendu de cette métrique.\\[2pt]
+\textbf{En entretien :} ``Ces scores élevés s'expliquent par la qualité des embeddings Sentence-BERT sur un corpus à catégories bien définies. Sur des données réelles moins structurées (descriptions multilingues, abréviations, bruit), le MRR serait autour de 0.75--0.85 --- ce qui reste excellent pour une recherche sémantique.''
+\end{alerteBox}
+
+% ══════════════════════════════════════════════════════════════════
+\section{ARCHITECTURE GLOBALE}
+% ══════════════════════════════════════════════════════════════════
+
+\begin{center}
+\small
+\begin{tabular}{|p{2.8cm}|p{4.5cm}|p{4.5cm}|p{2.5cm}|}
+\hline
+\textbf{Module} & \textbf{Entrée} & \textbf{Sortie} & \textbf{Technologie} \\
+\hline
+\textbf{Corpus} & Templates Python & 800 dicts JSON & Python \\
+\hline
+\textbf{Embedder} & Liste de textes & Matrice $800 \times 384$ float32 & \code{sentence-transformers} \\
+\hline
+\textbf{FAISS index} & Matrice d'embeddings & Index persisté sur disque & \code{faiss-cpu} \\
+\hline
+\textbf{Search} & Requête texte, $k$ & Top-$k$ documents + scores & \code{embedder.py} \\
+\hline
+\textbf{RAG} & Requête texte & Prompt + réponse contextualisée & \code{langchain-core} \\
+\hline
+\textbf{Entity Matcher} & Liste de noms & Clusters d'entités & \code{rapidfuzz} + \code{sentence-transformers} \\
+\hline
+\textbf{Evaluation} & Requêtes de test & Recall@k, MRR & \code{numpy} \\
+\hline
+\end{tabular}
+\end{center}
+
+% ══════════════════════════════════════════════════════════════════
+\section{QUESTIONS D'ENTRETIEN CLÉS}
+% ══════════════════════════════════════════════════════════════════
+
+\subsection*{Technique}
+
+\question{Qu'est-ce qu'un Transformer ? Quel rapport avec Sentence-BERT ?}
+\reponse{Un Transformer est une architecture neuronale basée sur le mécanisme d'\textbf{attention} (Vaswani et al., 2017). BERT est un Transformer \textbf{encodeur} pré-entraîné par masked language modeling. Sentence-BERT (Reimers \& Gurevych, 2019) ajoute un entraînement sur des paires de phrases (\emph{siamese network}) pour que les représentations de phrases proches soient proches dans l'espace vectoriel. \code{all-MiniLM-L6-v2} est une version distillée (6 couches, plus légère) de cette famille.}
+
+\question{Comment fonctionne la normalisation L2 et pourquoi est-elle nécessaire ?}
+\reponse{La normalisation L2 projette chaque vecteur sur la sphère unitaire : $\hat{\mathbf{v}} = \mathbf{v} / \|\mathbf{v}\|_2$. Après cette opération, $\|\hat{\mathbf{v}}\|_2 = 1$ pour tous les vecteurs. Avantage : le produit scalaire $\hat{\mathbf{q}} \cdot \hat{\mathbf{d}} = \cos(\mathbf{q}, \mathbf{d})$ directement, ce qui permet d'utiliser \code{IndexFlatIP} (produit interne) comme proxy de la similarité cosinus. Sans normalisation, le produit scalaire mélange amplitude et angle --- résultats incorrects.}
+
+\question{Quelle est la différence entre \texttt{IndexFlatIP} et \texttt{IndexIVFFlat} dans FAISS ?}
+\reponse{\code{IndexFlatIP} : recherche \emph{exacte} parmi tous les vecteurs. Complexité O($n \cdot d$). Parfait pour $<$100k vecteurs. \code{IndexIVFFlat} : partitionne d'abord les vecteurs en clusters (k-means), puis cherche uniquement dans les clusters les plus proches. Complexité approximativement O($\sqrt{n} \cdot d$). Nécessite un paramètre \code{nprobe} pour contrôler le compromis vitesse/précision. Pour 800 vecteurs, \code{IndexFlatIP} est largement suffisant.}
+
+\question{Comment améliorer les scores sur des données réelles moins structurées ?}
+\reponse{Plusieurs leviers : (1) \textbf{Modèle multilingue} si les descriptions sont en français/anglais/allemand mélangés : utiliser \code{paraphrase-multilingual-MiniLM-L12-v2}. (2) \textbf{Fine-tuning du modèle d'embedding} sur des paires de requêtes/documents annotés (contrastive learning). (3) \textbf{Hybrid retrieval} : combiner BM25 (lexical) et FAISS (sémantique) avec un re-ranker (ex. cross-encoder). (4) \textbf{Query expansion} : reformuler la requête avec un LLM avant l'encodage.}
+
+\subsection*{Projet ALTEN Supply Chain}
+
+\question{Comment ce pipeline s'appliquerait au matching fournisseurs/BoM ?}
+\reponse{La BoM (\emph{Bill of Materials}) liste des besoins produits en langage technique. Chaque ligne de la BoM devient une \textbf{requête} dans le moteur FAISS. Les descriptions fournisseurs sont \textbf{les documents} indexés. On récupère les top-k fournisseurs sémantiquement proches pour chaque besoin. Le module entity matching élimine les doublons de noms. Le pipeline RAG génère une fiche de synthèse par composant. C'est exactement le scénario de ``recherche vérifiée de fournisseurs à partir d'une BoM'' décrit dans l'offre ALTEN.}
+
+\question{Qu'est-ce que le matching sémantique Sentence-BERT / MiniLM dans l'offre ALTEN ?}
+\reponse{L'offre cite \textit{``matching sémantique (ex. Sentence-BERT, MiniLM)''} pour faire correspondre des \emph{besoins produits} (exprimés en texte libre) à des \emph{offres fournisseurs}. C'est exactement ce que ce projet implémente : encoder les deux côtés avec le même modèle (MiniLM-L6-v2) et mesurer la proximité cosinus dans l'espace vectoriel. Un besoin comme \textit{``capteur de température IP67 pour -40°C''} sera mappé sémantiquement à un fournisseur dont la description mentionne \textit{``industrial grade temperature sensor, harsh environment''}~--- même sans mot en commun.}
+
+% ══════════════════════════════════════════════════════════════════
+\section{COMMENT LANCER LE PROJET}
+% ══════════════════════════════════════════════════════════════════
+
+\begin{codeBox}
+\begin{lstlisting}[language={}]
+# Installation (une seule fois)
+pip install -r requirements.txt
+
+# Demo complete : search + RAG + entity matching
+set PYTHONIOENCODING=utf-8
+python demo.py
+
+# Forcer la reconstruction de l'index FAISS
+python demo.py --build
+
+# Evaluer recall@k et MRR (40 requetes de test)
+python demo.py --eval
+
+# Demo entity reconciliation uniquement
+python demo.py --entities
+\end{lstlisting}
+\end{codeBox}
+
+\begin{resultatBox}
+\textbf{Sortie attendue (extrait) :}\\[2pt]
+\small
+\code{[Embedder] Index FAISS construit : 800 vecteurs, dim=384}\\
+\code{Query : "temperature sensor industrial grade"}\\
+\code{[1] [ELECTRONICS] Item-0400 | score=0.626 | supplier=Siemens GmbH}\\
+\code{[2] [ELECTRONICS] Item-0576 | score=0.597 | supplier=IFM Electronic}\\
+\code{...}\\[2pt]
+\code{MRR : 1.0000 | Recall@1 : 1.0000 | Recall@5 : 0.9600}
+\end{resultatBox}
+
+% ══════════════════════════════════════════════════════════════════
+\section{MOTS CLÉS À MAÎTRISER POUR L'ENTRETIEN}
+% ══════════════════════════════════════════════════════════════════
+
+\begin{multicols}{3}
+\subsubsection*{\color{main}NLP \& Embeddings}
+\begin{itemize}
+  \item Transformer / BERT / MiniLM
+  \item Sentence-BERT (siamese network)
+  \item Embedding, espace vectoriel
+  \item Similarité cosinus, normalisation L2
+  \item Mean pooling des tokens
+  \item Tokenisation (BPE, WordPiece)
+\end{itemize}
+
+\columnbreak
+\subsubsection*{\color{main}Retrieval \& RAG}
+\begin{itemize}
+  \item FAISS IndexFlatIP / IndexIVFFlat
+  \item Dense retrieval vs sparse (BM25)
+  \item Retrieval-Augmented Generation
+  \item Context injection, prompt engineering
+  \item LangChain (PromptTemplate, chain)
+  \item Hallucination, grounding
+\end{itemize}
+
+\columnbreak
+\subsubsection*{\color{main}Entity Matching}
+\begin{itemize}
+  \item Distance de Levenshtein
+  \item RapidFuzz token\_sort\_ratio
+  \item Union-Find (path compression)
+  \item Fermeture transitive
+  \item Fuzzy matching vs exact matching
+  \item Réconciliation sémantique
+\end{itemize}
+\end{multicols}
+
+\begin{multicols}{2}
+\subsubsection*{\color{main}Évaluation IR}
+\begin{itemize}
+  \item Recall@k, Precision@k, F1@k
+  \item MRR (Mean Reciprocal Rank)
+  \item MAP (Mean Average Precision)
+  \item NDCG (Normalized Discounted Cumulative Gain)
+  \item Relevance judgments, ground truth
+\end{itemize}
+
+\columnbreak
+\subsubsection*{\color{main}Scalabilité}
+\begin{itemize}
+  \item IndexIVFFlat : clustering IVF + flat search dans les clusters
+  \item Paramètre \code{nprobe} : nb de clusters à explorer
+  \item HNSW : graphe hiérarchique, O(log n)
+  \item Quantification vectorielle (PQ) pour réduire l'empreinte mémoire
+  \item Batch encoding pour performance
+\end{itemize}
+\end{multicols}
+
+\vspace{4pt}
+\hrule
+\vspace{4pt}
+{\small\color{darkgray}
+\textbf{EL HAYEL Anass} $\cdot$ CentraleSupélec $\cdot$
+\href{https://github.com/AnassElhayel0401}{github.com/AnassElhayel0401} $\cdot$
+Rapport généré le 05/07/2026
+}
+
+\end{document}

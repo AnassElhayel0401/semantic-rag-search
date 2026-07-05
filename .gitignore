@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Models & cache (trop lourds pour GitHub)
+models/
+.cache/
+sentence_transformers_cache/
+huggingface/
+*.bin
+*.pt
+*.pth
+
+# FAISS index (régénérable via demo.py --build)
+*.index
+faiss_index/
+data/faiss_index*
+index/
+*.pkl
+
+# Données générées (régénérables)
+data/corpus.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Rapport LaTeX (compilé)
+rapport_projet.pdf
+rapport_projet.aux
+rapport_projet.log
+rapport_projet.out
+rapport_projet.toc
